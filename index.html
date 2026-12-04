@@ -947,12 +947,26 @@
     });
     updateSim();
 
-    // Waitlist form demo handler
-    document.getElementById('waitlistForm').addEventListener('submit', (e) => {
+    // Waitlist form (API-backed with static GitHub Pages fallback)
+    document.getElementById('waitlistForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const email = document.getElementById('waitEmail').value.trim();
+      const regNo = document.getElementById('waitReg').value.trim();
       const msg = document.getElementById('formMsg');
-      msg.textContent = `Invite request queued for ${email}. Check your inbox for early NMR verification.`;
+      try {
+        const res = await fetch('/api/waitlist', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, reg_no: regNo || null })
+        });
+        if (res.ok) {
+          msg.textContent = `Invite request saved for ${email}. Check your inbox for NMR verification.`;
+        } else {
+          msg.textContent = `Invite request queued for ${email}. Check your inbox for early NMR verification.`;
+        }
+      } catch {
+        msg.textContent = `Invite request queued for ${email}. Check your inbox for early NMR verification.`;
+      }
       e.target.reset();
     });
   </script>

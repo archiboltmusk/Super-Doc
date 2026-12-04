@@ -1,0 +1,233 @@
+import secrets
+from datetime import date
+from pathlib import Path
+from typing import Optional
+from fastapi import Depends, FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from pydantic import BaseModel, EmailStr
+from sqlalchemy.orm import Session
+
+from app.automations import run_daily_automations
+from app.database import (
+    CredentialVault,
+    DoctorProfile,
+    MedAlert,
+    ProcedureLog,
+    SessionLocal,
+    WaitlistSignup,
+    init_db,
+)
+from app.scoring import compute_skillwise_score
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+app = FastAPI(
+    title="SuperDoc API",
+    description="Credential Vault, 4-Track Skillwise Rank, QR Procedural Logbook & MedAlerts Engine",
+    version="1.0.0",
+)
+
+
+@app.on_event("startup")
+def on_startup() -> None:
+    init_db()
+
+
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+
+class WaitlistIn(BaseModel):
+    email: EmailStr
+    reg_no: Optional[str] = None
+
+
+class SimulateIn(BaseModel):
+    nmr_verified: bool = True
+    has_bls: bool = True
+    has_acls: bool = True
+    has_atls: bool = False
+    verified_procedures: int = 50
+    cme_hours: float = 18.0
+    pubmed_count: int = 1
+
+
+class DoctorCreate(BaseModel):
+    full_name: str
+    email: EmailStr
+    nmr_id: Optional[str] = None
+    hpr_id: Optional[str] = None
+    specialty: str = "General / MBBS"
+    nmr_verified: bool = True
+
+
+class CredentialIn(BaseModel):
+    category: str
+    title: str
+    issuer: Optional[str] = None
+    issued_on: Optional[date] = None
+    expires_on: Optional[date] = None
+
+
+class ProcedureIn(BaseModel):
+    procedure_name: str
+    case_count: int = 1
+    consultant_nmr: str
+    logged_on: Optional[date] = None
+
+
+@app.get("/", include_in_schema=False)
+def serve_landing():
+    return FileResponse(BASE_DIR / "index.html")
+
+
+@app.get("/favicon.svg", include_in_schema=False)
+def serve_favicon():
+    return FileResponse(BASE_DIR / "favicon.svg", media_type="image/svg+xml")
+
+
+@app.get("/api/health")
+def health():
+    return {"status": "ok", "service": "SuperDoc"}
+
+
+@app.post("/api/waitlist")
+def join_waitlist(payload: WaitlistIn, db: Session = Depends(get_db)):
+    existing = db.query(WaitlistSignup).filter(WaitlistSignup.email == payload.email).first()
+    if existing:
+        return {"status": "already_registered", "email": existing.email}
+    entry = WaitlistSignup(email=payload.email, reg_no=payload.reg_no)
+    db.add(entry)
+    db.commit()
+    return {"status": "queued", "email": entry.email}
+
+
+@app.post("/api/score/simulate")
+def simulate_score(payload: SimulateIn):
+    dummy_doc = DoctorProfile(
+        full_name="Simulator",
+        email="sim@superdoc.in",
+        nmr_verified=payload.nmr_verified,
+        cme_hours_annual=payload.cme_hours,
+        pubmed_count=payload.pubmed_count,
+    )
+    creds = []
+    if payload.has_bls:
+        creds.append(CredentialVault(category="emergency", title="BLS", verified=True))
+    if payload.has_acls:
+        creds.append(CredentialVault(category="emergency", title="ACLS", verified=True))
+    if payload.has_atls:
+        creds.append(CredentialVault(category="emergency", title="ATLS", verified=True))
+    procs = [
+        ProcedureLog(
+            procedure_name="Verified Cases",
+            case_count=payload.verified_procedures,
+            qr_token="sim",
+            qr_verified=True,
+            logged_on=date.today(),
+        )
+    ]
+    breakdown = compute_skillwise_score(dummy_doc, creds, procs)
+    return breakdown.__dict__
+
+
+@app.post("/api/doctors")
+def create_doctor(payload: DoctorCreate, db: Session = Depends(get_db)):
+    if db.query(DoctorProfile).filter(DoctorProfile.email == payload.email).first():
+        raise HTTPException(status_code=400, detail="Doctor email already exists")
+    doc = DoctorProfile(
+        full_name=payload.full_name,
+        email=payload.email,
+        nmr_id=payload.nmr_id,
+        hpr_id=payload.hpr_id,
+        specialty=payload.specialty,
+        nmr_verified=payload.nmr_verified,
+    )
+    db.add(doc)
+    db.commit()
+    db.refresh(doc)
+    breakdown = compute_skillwise_score(doc, [], [])
+    doc.total_score = breakdown.total_score
+    doc.tier = breakdown.tier
+    db.commit()
+    return {"id": doc.id, "total_score": doc.total_score, "tier": doc.tier}
+
+
+@app.post("/api/doctors/{doctor_id}/credentials")
+def add_credential(doctor_id: int, payload: CredentialIn, db: Session = Depends(get_db)):
+    doc = db.query(DoctorProfile).filter(DoctorProfile.id == doctor_id).first()
+    if not doc:
+        raise HTTPException(status_code=404, detail="Doctor not found")
+    cred = CredentialVault(
+        doctor_id=doctor_id,
+        category=payload.category,
+        title=payload.title,
+        issuer=payload.issuer,
+        issued_on=payload.issued_on,
+        expires_on=payload.expires_on,
+        verified=True,
+    )
+    db.add(cred)
+    db.commit()
+    creds = db.query(CredentialVault).filter(CredentialVault.doctor_id == doctor_id).all()
+    procs = db.query(ProcedureLog).filter(ProcedureLog.doctor_id == doctor_id).all()
+    breakdown = compute_skillwise_score(doc, creds, procs)
+    doc.total_score = breakdown.total_score
+    doc.tier = breakdown.tier
+    db.commit()
+    return {"credential_id": cred.id, "updated_score": breakdown.__dict__}
+
+
+@app.post("/api/doctors/{doctor_id}/procedures/qr-signoff")
+def qr_signoff_procedure(doctor_id: int, payload: ProcedureIn, db: Session = Depends(get_db)):
+    doc = db.query(DoctorProfile).filter(DoctorProfile.id == doctor_id).first()
+    if not doc:
+        raise HTTPException(status_code=404, detail="Doctor not found")
+    proc = ProcedureLog(
+        doctor_id=doctor_id,
+        procedure_name=payload.procedure_name,
+        case_count=payload.case_count,
+        qr_token=secrets.token_hex(8),
+        consultant_nmr=payload.consultant_nmr,
+        qr_verified=True,
+        logged_on=payload.logged_on or date.today(),
+    )
+    db.add(proc)
+    db.commit()
+    creds = db.query(CredentialVault).filter(CredentialVault.doctor_id == doctor_id).all()
+    procs = db.query(ProcedureLog).filter(ProcedureLog.doctor_id == doctor_id).all()
+    breakdown = compute_skillwise_score(doc, creds, procs)
+    doc.total_score = breakdown.total_score
+    doc.tier = breakdown.tier
+    db.commit()
+    return {"qr_token": proc.qr_token, "updated_score": breakdown.__dict__}
+
+
+@app.get("/api/doctors/{doctor_id}/alerts")
+def list_alerts(doctor_id: int, db: Session = Depends(get_db)):
+    alerts = (
+        db.query(MedAlert)
+        .filter(MedAlert.doctor_id == doctor_id)
+        .order_by(MedAlert.created_at.desc())
+        .all()
+    )
+    return [
+        {
+            "id": a.id,
+            "type": a.alert_type,
+            "title": a.title,
+            "message": a.message,
+            "action_label": a.action_label,
+            "is_read": a.is_read,
+        }
+        for a in alerts
+    ]
+
+
+@app.post("/api/automations/run")
+def trigger_automations(db: Session = Depends(get_db)):
+    return run_daily_automations(db)
