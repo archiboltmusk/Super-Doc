@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SuperDoc — The Credential &amp; Skill Club for Doctors</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #08080b;
+      --surface: #111116;
+      --surface-2: #181820;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f4f4f6;
+      --muted: #9898a6;
+      --gold: #e4c17a;
+      --gold-dim: rgba(228, 193, 122, 0.14);
+      --ice: #63b3ed;
+      --ice-dim: rgba(99, 179, 237, 0.14);
+      --emerald: #4ade80;
+      --radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Subtle ambient background */
+    .bg-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(228, 193, 122, 0.08), transparent 40%),
+        radial-gradient(circle at 82% 22%, rgba(99, 179, 237, 0.07), transparent 42%);
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Navbar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: rgba(8, 8, 11, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 72px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 1.25rem;
+      letter-spacing: -0.03em;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--gold), #b98b3c);
+      color: #09090b;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      box-shadow: 0 0 20px rgba(228, 193, 122, 0.25);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border: none;
+      text-decoration: none;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f3d799, var(--gold));
+      color: #0b0b0e;
+      box-shadow: 0 6px 24px rgba(228, 193, 122, 0.22);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 10px 30px rgba(228, 193, 122, 0.34);
+    }
+
+    .btn-ghost {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-ghost:hover {
+      background: #20202b;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 84px 0 64px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--gold-dim);
+      border: 1px solid rgba(228, 193, 122, 0.3);
+      color: var(--gold);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 22px;
+    }
+
+    .eyebrow-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 8px var(--gold);
+    }
+
+    h1 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(2.5rem, 4.8vw, 3.85rem);
+      line-height: 1.06;
+      letter-spacing: -0.04em;
+      font-weight: 800;
+      margin-bottom: 20px;
+    }
+
+    h1 .accent {
+      background: linear-gradient(120deg, #fff5dc 0%, var(--gold) 55%, #b88a36 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-sub {
+      color: var(--muted);
+      font-size: 1.08rem;
+      max-width: 520px;
+      margin-bottom: 32px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 36px;
+    }
+
+    .trust-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .trust-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .trust-item span {
+      color: var(--emerald);
+      font-weight: 700;
+    }
+
+    /* CRED-style Hero Member Card */
+    .member-card {
+      position: relative;
+      background: linear-gradient(155deg, #1b1b24 0%, #0e0e13 65%, #161412 100%);
+      border: 1px solid rgba(228, 193, 122, 0.28);
+      border-radius: 26px;
+      padding: 28px;
+      box-shadow:
+        0 30px 70px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 22px;
+    }
+
+    .doc-id {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+    }
+
+    .doc-name {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .verified-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(74, 222, 128, 0.12);
+      border: 1px solid rgba(74, 222, 128, 0.3);
+      color: var(--emerald);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+
+    .score-display {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding: 18px 20px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .score-num {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 3rem;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      color: var(--gold);
+    }
+
+    .score-meta {
+      text-align: right;
+    }
+
+    .score-tier {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .score-pct {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .track-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .track-btn {
+      text-align: left;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .track-btn.active,
+    .track-btn:hover {
+      border-color: var(--gold);
+      background: var(--gold-dim);
+    }
+
+    .track-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      display: block;
+    }
+
+    .track-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .card-alert {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--ice-dim);
+      border: 1px solid rgba(99, 179, 237, 0.26);
+      font-size: 0.82rem;
+      color: #cfe8fc;
+    }
+
+    .card-alert strong {
+      color: var(--ice);
+    }
+
+    /* Section headings */
+    section {
+      padding: 72px 0;
+    }
+
+    .section-head {
+      max-width: 640px;
+      margin-bottom: 40px;
+    }
+
+    .section-kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      color: var(--gold);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(1.8rem, 3.2vw, 2.5rem);
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 12px;
+    }
+
+    .section-desc {
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    /* Bento Grid */
+    .bento {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .bento-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      transition: border-color 0.25s, transform 0.25s;
+    }
+
+    .bento-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+
+    .bento-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--gold);
+      margin-bottom: 14px;
+    }
+
+    .bento-card h3 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.28rem;
+      margin-bottom: 10px;
+      letter-spacing: -0.02em;
+    }
+
+    .bento-card p {
+      color: var(--muted);
+      font-size: 0.94rem;
+      margin-bottom: 18px;
+    }
+
+    .pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      font-size: 0.76rem;
+      font-family: 'JetBrains Mono', monospace;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #d4d4de;
+    }
+
+    /* Interactive Simulator */
+    .sim-box {
+      background: linear-gradient(160deg, var(--surface), #0d0d12);
+      border: 1px solid var(--border-strong);
+      border-radius: 24px;
+      padding: 36px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 36px;
+      align-items: center;
+    }
+
+    .check-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .cred-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.2s;
+    }
+
+    .cred-toggle.active {
+      border-color: var(--gold);
+      background: var(--gold-dim);
+    }
+
+    .cred-toggle input {
+      display: none;
+    }
+
+    .cred-name {
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .cred-pts {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--gold);
+    }
+
+    .sim-result {
+      padding: 28px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .sim-score {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 4rem;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--gold);
+      margin: 10px 0 6px;
+    }
+
+    .sim-tier-badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--gold-dim);
+      color: var(--gold);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .sim-perks {
+      text-align: left;
+      font-size: 0.86rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+    }
+
+    .sim-perks li {
+      list-style: none;
+      margin-bottom: 8px;
+    }
+
+    .sim-perks li::before {
+      content: "✓ ";
+      color: var(--emerald);
+      font-weight: 700;
+    }
+
+    /* Waitlist CTA */
+    .cta-box {
+      text-align: center;
+      background: radial-gradient(circle at top, rgba(228, 193, 122, 0.12), transparent 65%), var(--surface);
+      border: 1px solid rgba(228, 193, 122, 0.25);
+      border-radius: 28px;
+      padding: 56px 28px;
+    }
+
+    .cta-box h2 {
+      max-width: 560px;
+      margin: 0 auto 12px;
+    }
+
+    .cta-box p {
+      color: var(--muted);
+      max-width: 480px;
+      margin: 0 auto 28px;
+    }
+
+    .waitlist-form {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      max-width: 580px;
+      margin: 0 auto;
+    }
+
+    .waitlist-form input {
+      flex: 1 1 200px;
+      padding: 13px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: #0b0b0f;
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .waitlist-form input:focus {
+      border-color: var(--gold);
+    }
+
+    .form-msg {
+      margin-top: 14px;
+      font-size: 0.86rem;
+      color: var(--emerald);
+      min-height: 20px;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0;
+      color: var(--muted);
+      font-size: 0.84rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .hero,
+      .sim-box,
+      .bento {
+        grid-template-columns: 1fr;
+      }
+
+      .nav-links {
+        display: none;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .check-grid,
+      .track-tabs {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand">
+        <div class="brand-mark">SD</div>
+        <span>SuperDoc</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#pillars">Platform</a>
+        <a href="#medalerts">MedAlerts</a>
+        <a href="#simulator">Score Simulator</a>
+        <a href="#perks">Club Perks</a>
+      </nav>
+      <a href="#waitlist" class="btn btn-primary">Claim Invite</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <div>
+        <div class="eyebrow">
+          <span class="eyebrow-dot"></span>
+          Invite-Only Club for Verified Doctors
+        </div>
+        <h1>
+          Your medical skills deserve a <span class="accent">credit score.</span>
+        </h1>
+        <p class="hero-sub">
+          Manage every certificate in one vault, earn a verified Skillwise Rank, receive zero-noise MedAlerts for degrees and vacancies, and unlock health, gear, and locum perks.
+        </p>
+        <div class="hero-actions">
+          <a href="#waitlist" class="btn btn-primary">Sync NMC / HPR ID</a>
+          <a href="#simulator" class="btn btn-ghost">Simulate Your Score</a>
+        </div>
+        <div class="trust-strip">
+          <div class="trust-item"><span>✓</span> NMR &amp; ABDM HPR Verified</div>
+          <div class="trust-item"><span>✓</span> Powered by MedAlerts</div>
+          <div class="trust-item"><span>✓</span> Zero-Spam Career Radar</div>
+        </div>
+      </div>
+
+      <!-- Interactive Hero Card -->
+      <div class="member-card">
+        <div class="card-top">
+          <div>
+            <div class="doc-id">NMR ID • WB-2024-88412</div>
+            <div class="doc-name">Dr. Ananya Sen, MBBS</div>
+          </div>
+          <div class="verified-pill">ACTIVE • HPR</div>
+        </div>
+
+        <div class="score-display">
+          <div>
+            <div style="font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em;">SuperDoc Score</div>
+            <div class="score-num" id="heroScore">784</div>
+          </div>
+          <div class="score-meta">
+            <div class="score-tier" id="heroTier">Consultant Tier</div>
+            <div class="score-pct" id="heroPct">Top 12% • Ortho &amp; Trauma</div>
+          </div>
+        </div>
+
+        <div class="track-tabs">
+          <button class="track-btn active" data-score="784" data-tier="Consultant Tier" data-pct="Top 12% • Ortho &amp; Trauma" data-alert="<strong>MedAlerts:</strong> ACLS expires in 28 days — 1-tap weekend renewal open in Kolkata.">
+            <span class="track-label">Emergency (30%)</span>
+            <span class="track-val">92 / 100</span>
+          </button>
+          <button class="track-btn" data-score="784" data-tier="Consultant Tier" data-pct="Top 15% • 64 QR Sign-offs" data-alert="<strong>Logbook:</strong> 6 more QR-signed reductions unlock Top 10% Trauma badge.">
+            <span class="track-label">Procedural (30%)</span>
+            <span class="track-val">84 / 100</span>
+          </button>
+          <button class="track-btn" data-score="784" data-tier="Consultant Tier" data-pct="18 / 20 CME Credits" data-alert="<strong>Gap-to-CME:</strong> 2 CME hrs short before WBMC cycle ends — book online module.">
+            <span class="track-label">Compliance (20%)</span>
+            <span class="track-val">76 / 100</span>
+          </button>
+          <button class="track-btn" data-score="784" data-tier="Consultant Tier" data-pct="2 PubMed • 1 Poster" data-alert="<strong>Degree Radar:</strong> DNB / Fellowship window opens in 11 days (ROI: +14% pay).">
+            <span class="track-label">Academic (20%)</span>
+            <span class="track-val">68 / 100</span>
+          </button>
+        </div>
+
+        <div class="card-alert" id="heroAlert">
+          <strong>MedAlerts:</strong> ACLS expires in 28 days — 1-tap weekend renewal open in Kolkata.
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 Pillars -->
+    <section id="pillars">
+      <div class="section-head">
+        <div class="section-kicker">01 / Architecture</div>
+        <h2>Everything doctors scatter across folders, unified into one club.</h2>
+        <p class="section-desc">
+          Built like CRED for clinicians: verify once, track your real skill percentile, and let high-value opportunities come to you.
+        </p>
+      </div>
+
+      <div class="bento">
+        <div class="bento-card">
+          <div class="bento-num">01 / VAULT &amp; LOGBOOK</div>
+          <h3>OCR Certificate Wallet + QR Logbook</h3>
+          <p>
+            Upload MBBS/PG degrees, State Council renewals, bond NOCs, and BLS/ACLS cards once. Log hands-on procedures and get 3-second consultant QR sign-offs.
+          </p>
+          <div class="pill-list">
+            <span class="pill">NMR / HPR Sync</span>
+            <span class="pill">Auto-Expiry OCR</span>
+            <span class="pill">QR Procedure Proof</span>
+          </div>
+        </div>
+
+        <div class="bento-card">
+          <div class="bento-num">02 / SKILLWISE RANK</div>
+          <h3>0–900 Specialty-Normalized Score</h3>
+          <p>
+            Stop competing on generic CVs. Earn a live percentile across Emergency, Procedural, Compliance, and Academic tracks with built-in decay and anti-gaming rules.
+          </p>
+          <div class="pill-list">
+            <span class="pill">4-Track Weighting</span>
+            <span class="pill">Next +25 Pt Path</span>
+            <span class="pill">Zero Paper-Gaming</span>
+          </div>
+        </div>
+
+        <div class="bento-card" id="medalerts">
+          <div class="bento-num">03 / MEDALERTS RADAR</div>
+          <h3>Zero-Noise Alerts &amp; Career ROI</h3>
+          <p>
+            MedAlerts lives inside SuperDoc—firing T-60/T-30/T-7 license reminders, two-tap Gap-to-CME bookings, and Medical Officer / fellowship postings with Bond ROI math.
+          </p>
+          <div class="pill-list">
+            <span class="pill">MO &amp; JR/SR Feed</span>
+            <span class="pill">Gap-to-CME</span>
+            <span class="pill">Bond ROI Cards</span>
+          </div>
+        </div>
+
+        <div class="bento-card" id="perks">
+          <div class="bento-num">04 / PERKS, LOCUM &amp; TAX</div>
+          <h3>Unlocked Health Offers &amp; Shifts</h3>
+          <p>
+            Higher SuperDoc tiers unlock lower indemnity premiums, preventive health panels for your family, skill-gated ICU/ER locum shifts, and Section 44ADA tax tools.
+          </p>
+          <div class="pill-list">
+            <span class="pill">Indemnity Discounts</span>
+            <span class="pill">Skill-Gated Shifts</span>
+            <span class="pill">44ADA Tax Shield</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Simulator -->
+    <section id="simulator">
+      <div class="section-head">
+        <div class="section-kicker">02 / Skillwise Simulator</div>
+        <h2>See what unlocks your next tier.</h2>
+        <p class="section-desc">
+          Toggle your current verified credentials to preview your live SuperDoc Score and the perks unlocked at each level.
+        </p>
+      </div>
+
+      <div class="sim-box">
+        <div class="check-grid">
+          <label class="cred-toggle active">
+            <input type="checkbox" checked data-pts="420" />
+            <span class="cred-name">MBBS + Active NMR</span>
+            <span class="cred-pts">+420</span>
+          </label>
+          <label class="cred-toggle active">
+            <input type="checkbox" checked data-pts="110" />
+            <span class="cred-name">BLS / ACLS Valid</span>
+            <span class="cred-pts">+110</span>
+          </label>
+          <label class="cred-toggle">
+            <input type="checkbox" data-pts="95" />
+            <span class="cred-name">ATLS / Trauma</span>
+            <span class="cred-pts">+95</span>
+          </label>
+          <label class="cred-toggle active">
+            <input type="checkbox" checked data-pts="120" />
+            <span class="cred-name">50+ QR Procedures</span>
+            <span class="cred-pts">+120</span>
+          </label>
+          <label class="cred-toggle">
+            <input type="checkbox" data-pts="85" />
+            <span class="cred-name">Annual CME Met</span>
+            <span class="cred-pts">+85</span>
+          </label>
+          <label class="cred-toggle">
+            <input type="checkbox" data-pts="70" />
+            <span class="cred-name">PubMed / Research</span>
+            <span class="cred-pts">+70</span>
+          </label>
+        </div>
+
+        <div class="sim-result">
+          <div style="font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em;">Projected Score</div>
+          <div class="sim-score" id="simScore">650</div>
+          <div class="sim-tier-badge" id="simTier">Specialist Tier • Top 28%</div>
+          <ul class="sim-perks" id="simPerks">
+            <li>MedAlerts MO &amp; Fellowship Radar</li>
+            <li>15% Off Annual Preventive Health Panel</li>
+            <li>Standard Locum Shift Access</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Waitlist -->
+    <section id="waitlist">
+      <div class="cta-box">
+        <div class="section-kicker">03 / Early Access</div>
+        <h2>Claim your SuperDoc founding profile.</h2>
+        <p>
+          Join the first cohort of Indian doctors. Founding members get lifetime Vault storage and priority MedAlerts access.
+        </p>
+        <form class="waitlist-form" id="waitlistForm">
+          <input type="email" id="waitEmail" placeholder="doctor@hospital.org" required />
+          <input type="text" id="waitReg" placeholder="SMC / NMR Reg No. (optional)" />
+          <button type="submit" class="btn btn-primary">Request Invite</button>
+        </form>
+        <div class="form-msg" id="formMsg"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">
+    <div><strong>SuperDoc</strong> — Credential Vault, Skillwise Rank &amp; MedAlerts</div>
+    <div>Built for Verified Clinicians • India</div>
+  </footer>
+
+  <script>
+    // Hero card interactive track switcher
+    const trackBtns = document.querySelectorAll('.track-btn');
+    const heroPct = document.getElementById('heroPct');
+    const heroAlert = document.getElementById('heroAlert');
+
+    trackBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        trackBtns.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        heroPct.innerHTML = btn.dataset.pct;
+        heroAlert.innerHTML = btn.dataset.alert;
+      });
+    });
+
+    // Interactive Score Simulator
+    const toggles = document.querySelectorAll('.cred-toggle');
+    const simScore = document.getElementById('simScore');
+    const simTier = document.getElementById('simTier');
+    const simPerks = document.getElementById('simPerks');
+
+    function updateSim() {
+      let total = 0;
+      toggles.forEach((label) => {
+        const cb = label.querySelector('input');
+        if (cb.checked) {
+          label.classList.add('active');
+          total += parseInt(cb.dataset.pts, 10);
+        } else {
+          label.classList.remove('active');
+        }
+      });
+
+      simScore.textContent = total;
+
+      if (total >= 800) {
+        simTier.textContent = 'SuperDoc Tier • Top 5%';
+        simPerks.innerHTML = [
+          'Priority ICU/ER Locum Shifts (+20% Rate)',
+          '35% Off Professional Indemnity Insurance',
+          'Zero-Fee Clinic Equipment Credit Line',
+          'Full 44ADA Tax Shield + Gap-to-CME Concierge'
+        ].map((p) => `<li>${p}</li>`).join('');
+      } else if (total >= 650) {
+        simTier.textContent = 'Consultant Tier • Top 18%';
+        simPerks.innerHTML = [
+          'MedAlerts Fellowship &amp; Bond ROI Feed',
+          '20% Off Indemnity &amp; Family Health Panels',
+          'Verified Locum Shift Access + Escrow Pay'
+        ].map((p) => `<li>${p}</li>`).join('');
+      } else if (total >= 420) {
+        simTier.textContent = 'Resident Tier • Top 45%';
+        simPerks.innerHTML = [
+          'OCR Certificate Vault + Expiry Alerts',
+          'MedAlerts MO Vacancy &amp; Exam Radar',
+          'Subsidized BLS/ACLS &amp; CME Workshops'
+        ].map((p) => `<li>${p}</li>`).join('');
+      } else {
+        simTier.textContent = 'Unverified • Sync NMR';
+        simPerks.innerHTML = '<li>Verify NMR/HPR ID to unlock club perks</li>';
+      }
+    }
+
+    toggles.forEach((label) => {
+      label.querySelector('input').addEventListener('change', updateSim);
+    });
+    updateSim();
+
+    // Waitlist form demo handler
+    document.getElementById('waitlistForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('waitEmail').value.trim();
+      const msg = document.getElementById('formMsg');
+      msg.textContent = `Invite request queued for ${email}. Check your inbox for early NMR verification.`;
+      e.target.reset();
+    });
+  </script>
+</body>
+</html>
